@@ -57,16 +57,17 @@ def main():
     #print(chat.choices[0].message.content)
 
     message = chat.choices[0].message
+    tool_calls = getattr(message, "tool_calls", None) or []
 
-    if message.tool_calls:
-        tool_call = message.tool_calls[0]
-        if tool_call.function.name == "read":
-            arguments = json.loads(tool_call.function.arguments)
-            file_path = arguments["file_path"]
-            with open(file_path, "r", encoding = "utf-8") as f:
+    if tool_calls:
+        tool_call = tool_calls[0]
+        if tool_call.function.name == "Read":
+            args = json.loads(tool_call.function.arguments)
+            with open(args["file_path"], "r", encoding="utf-8") as f:
                 sys.stdout.write(f.read())
             sys.stdout.flush()
             return
+
     if message.content:
         sys.stdout.write(message.content)
         sys.stdout.flush()
